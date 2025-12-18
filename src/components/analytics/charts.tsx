@@ -17,10 +17,10 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import type { Lead, PipelineStage } from "@/lib/validation";
+import type { Deal, PipelineStage } from "@/lib/validation/v2";
 
 interface ChartsProps {
-  leads: Lead[];
+  leads: Deal[];
   stages: PipelineStage[];
 }
 
@@ -33,13 +33,14 @@ const COLORS = [
 ];
 
 export function LeadsByStageChart({ leads, stages }: ChartsProps) {
-  const data = stages.map((stage) => ({
-    name: stage.name,
-    count: leads.filter((l) => l.stage_id === stage.id).length,
-    value: leads
-      .filter((l) => l.stage_id === stage.id)
-      .reduce((sum, l) => sum + (l.value_eur || 0), 0),
-  }));
+  const data = stages.map((stage) => {
+    const stageLeads = leads.filter((l) => l.stage_id === stage.id && !l.closed_won);
+    return {
+      name: stage.name,
+      count: stageLeads.length,
+      value: stageLeads.reduce((sum, l) => sum + (l.value || 0), 0),
+    };
+  });
 
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -72,7 +73,7 @@ export function LeadsByStageChart({ leads, stages }: ChartsProps) {
   );
 }
 
-export function ScoreDistributionChart({ leads }: { leads: Lead[] }) {
+export function ScoreDistributionChart({ leads }: { leads: Deal[] }) {
   const scoreRanges = [
     { range: "0-30", min: 0, max: 30 },
     { range: "31-60", min: 31, max: 60 },
@@ -81,7 +82,7 @@ export function ScoreDistributionChart({ leads }: { leads: Lead[] }) {
 
   const data = scoreRanges.map((r) => ({
     name: r.range,
-    count: leads.filter((l) => l.score >= r.min && l.score <= r.max).length,
+    count: leads.filter((l) => (l.score || 50) >= r.min && (l.score || 50) <= r.max).length,
   }));
 
   return (
@@ -112,12 +113,13 @@ export function ScoreDistributionChart({ leads }: { leads: Lead[] }) {
 }
 
 export function PipelineValueChart({ leads, stages }: ChartsProps) {
-  const data = stages.map((stage) => ({
-    name: stage.name,
-    value: leads
-      .filter((l) => l.stage_id === stage.id)
-      .reduce((sum, l) => sum + (l.value_eur || 0), 0),
-  }));
+  const data = stages.map((stage) => {
+    const stageLeads = leads.filter((l) => l.stage_id === stage.id && !l.closed_won);
+    return {
+      name: stage.name,
+      value: stageLeads.reduce((sum, l) => sum + (l.value || 0), 0),
+    };
+  });
 
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -151,11 +153,14 @@ export function PipelineValueChart({ leads, stages }: ChartsProps) {
 }
 
 export function LeadsByStagePieChart({ leads, stages }: ChartsProps) {
-  const data = stages.map((stage, index) => ({
-    name: stage.name,
-    value: leads.filter((l) => l.stage_id === stage.id).length,
-    color: COLORS[index % COLORS.length],
-  }));
+  const data = stages.map((stage, index) => {
+    const stageLeads = leads.filter((l) => l.stage_id === stage.id && !l.closed_won);
+    return {
+      name: stage.name,
+      value: stageLeads.length,
+      color: COLORS[index % COLORS.length],
+    };
+  });
 
   return (
     <ResponsiveContainer width="100%" height={300}>

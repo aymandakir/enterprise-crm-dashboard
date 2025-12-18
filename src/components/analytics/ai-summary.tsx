@@ -3,10 +3,10 @@
 // Architected by Ayman Dakir (aymandakir) – 2025-12
 
 import { useState, useEffect } from "react";
-import type { Lead } from "@/lib/validation";
+import type { Deal } from "@/lib/validation/v2";
 
 interface AISummaryPanelProps {
-  leads: Lead[];
+  leads: Deal[];
   totalLeads: number;
   activeDeals: number;
   winRate: number;
@@ -30,10 +30,10 @@ export function AISummaryPanel({
         const averageScore =
           leads.length > 0
             ? Math.round(
-                leads.reduce((sum, l) => sum + l.score, 0) / leads.length
+                leads.reduce((sum, l) => sum + (l.score || 50), 0) / leads.length
               )
             : 50;
-        const highScoringLeads = leads.filter((l) => l.score >= 70).length;
+        const highScoringLeads = leads.filter((l) => (l.score || 50) >= 70).length;
 
         const response = await fetch("/api/analytics/summary", {
           method: "POST",
@@ -80,14 +80,14 @@ export function AISummaryPanel({
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Average lead score:{" "}
+          Average deal score:{" "}
           {leads.length > 0
             ? Math.round(
-                leads.reduce((sum, l) => sum + l.score, 0) / leads.length
+                leads.reduce((sum, l) => sum + (l.score || 50), 0) / leads.length
               )
             : 0}
-          . High-scoring leads (70+):{" "}
-          {leads.filter((l) => l.score >= 70).length} out of {leads.length}.
+          . High-scoring deals (70+):{" "}
+          {leads.filter((l) => (l.score || 50) >= 70).length} out of {leads.length}.
         </p>
       )}
     </div>

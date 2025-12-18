@@ -241,6 +241,138 @@ npm run build
 npm run lint
 ```
 
+## Production Checklist
+
+Before deploying to production, ensure the following:
+
+### Environment Variables
+
+Set all required environment variables in your hosting platform (Vercel, Railway, etc.):
+
+```env
+# Supabase (Required)
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key  # For admin operations
+
+# OpenAI (Required for AI scoring)
+OPENAI_API_KEY=sk-your_openai_key
+
+# Stripe (Required for billing)
+STRIPE_SECRET_KEY=sk_live_your_secret_key
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_your_publishable_key
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
+
+# Stripe Price IDs (Required for billing)
+STRIPE_STARTER_PRICE_ID=price_xxx
+STRIPE_PRO_PRICE_ID=price_xxx
+STRIPE_ENTERPRISE_PRICE_ID=price_xxx
+
+# App URL (Required for Stripe redirects)
+NEXT_PUBLIC_APP_URL=https://your-domain.com
+```
+
+### Supabase Setup
+
+1. **Database Migration**:
+   - Run `QUICK_FIX.sql` first (migrates existing data)
+   - Then run `supabase-schema-v2.sql` (creates new schema)
+   - Verify all tables exist: `organizations`, `organization_members`, `deals`, `contacts`, etc.
+
+2. **Row Level Security (RLS)**:
+   - Ensure RLS is enabled on all tables
+   - Verify policies are correctly scoped to `organization_id`
+   - Test with multiple organizations to ensure data isolation
+
+3. **Realtime**:
+   - Enable Realtime for `deals`, `activities`, and `contacts` tables
+   - Verify Realtime subscriptions work in production
+
+4. **Auth Configuration**:
+   - Configure email auth providers
+   - Set up email templates (optional)
+   - Configure redirect URLs for production domain
+
+### Stripe Setup
+
+1. **Create Products & Prices**:
+   - Create products in Stripe Dashboard: Starter, Pro, Enterprise
+   - Copy Price IDs to environment variables
+   - Set up per-seat pricing if needed
+
+2. **Webhook Configuration**:
+   - Create webhook endpoint in Stripe Dashboard
+   - Point to: `https://your-domain.com/api/webhooks/stripe`
+   - Subscribe to events:
+     - `checkout.session.completed`
+     - `customer.subscription.created`
+     - `customer.subscription.updated`
+     - `customer.subscription.deleted`
+     - `invoice.payment_succeeded`
+     - `invoice.payment_failed`
+   - Copy webhook secret to `STRIPE_WEBHOOK_SECRET`
+
+3. **Test Mode → Live Mode**:
+   - Switch Stripe keys from test to live
+   - Test checkout flow end-to-end
+   - Verify webhook events are received
+
+### Deployment Steps
+
+1. **Build & Test Locally**:
+   ```bash
+   npm run build
+   npm run lint
+   ```
+
+2. **Deploy to Vercel** (recommended):
+   ```bash
+   # Install Vercel CLI
+   npm i -g vercel
+   
+   # Deploy
+   vercel --prod
+   ```
+
+3. **Post-Deployment**:
+   - Verify all environment variables are set
+   - Test authentication flow
+   - Test Stripe checkout (use test mode first)
+   - Monitor error logs
+   - Set up error tracking (Sentry, LogRocket, etc.)
+
+### Security Checklist
+
+- [ ] All API routes require authentication
+- [ ] RLS policies enforce organization isolation
+- [ ] Stripe webhook signature verification enabled
+- [ ] Environment variables not exposed to client
+- [ ] CORS configured correctly
+- [ ] Rate limiting enabled (consider Upstash Redis)
+- [ ] Error messages don't leak sensitive info
+
+### Monitoring & Logging
+
+- Set up error tracking (Sentry recommended)
+- Monitor Stripe webhook delivery
+- Track API response times
+- Set up alerts for failed payments
+- Monitor database query performance
+
+### Demo Mode
+
+For quick demos or portfolio showcases, use the demo seeding endpoint:
+
+```bash
+# After authentication, POST to:
+POST /api/demo/seed
+
+# Creates a demo organization with:
+# - Sample deals across pipeline stages
+# - Sample contacts and companies
+# - Pre-configured pipeline stages
+```
+
 ## Deployment
 
 The app is ready to deploy on Vercel. Make sure to set all environment variables in your Vercel project settings.

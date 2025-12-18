@@ -1,7 +1,7 @@
 // Architected by Ayman Dakir (aymandakir) – 2025-12
 
 import { createServerSupabaseClient } from "../supabase/server";
-import type { Company, UpdateCompany } from "../validation";
+import type { Company, UpdateCompany } from "../validation/v2";
 
 /**
  * Get dashboard metrics for a company

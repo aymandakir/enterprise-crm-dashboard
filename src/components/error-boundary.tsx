@@ -28,7 +28,12 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
+    // Log to console in development
+    if (process.env.NODE_ENV === "development") {
+      console.error("ErrorBoundary caught an error:", error, errorInfo);
+    }
+    // In production, you might want to send to error tracking service
+    // e.g., Sentry.captureException(error, { contexts: { react: errorInfo } });
   }
 
   reset = () => {

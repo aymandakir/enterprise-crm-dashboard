@@ -21,3 +21,4 @@ CREATE POLICY "Users can update their profile" ON profiles
   USING (id = auth.uid())
   WITH CHECK (id = auth.uid());
 
+

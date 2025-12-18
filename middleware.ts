@@ -39,16 +39,23 @@ export async function middleware(request: NextRequest) {
 
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser();
 
     // Redirect to login if accessing dashboard without auth
     if (request.nextUrl.pathname.startsWith("/dashboard") && !user) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      const loginUrl = new URL("/login", request.url);
+      // Preserve the original path as a query param for redirect after login
+      if (request.nextUrl.pathname !== "/dashboard") {
+        loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+      }
+      return NextResponse.redirect(loginUrl);
     }
 
     // Redirect to dashboard if accessing login with auth
     if (request.nextUrl.pathname === "/login" && user) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      const redirectPath = request.nextUrl.searchParams.get("redirect") || "/dashboard";
+      return NextResponse.redirect(new URL(redirectPath, request.url));
     }
   } catch (error) {
     // If there's an error, just continue without redirects

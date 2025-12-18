@@ -9,3 +9,4 @@ CREATE POLICY "Authenticated users can view companies" ON companies
 
 -- This allows the fallback code to find companies when creating profiles
 
+

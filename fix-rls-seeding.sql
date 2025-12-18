@@ -25,3 +25,4 @@ CREATE POLICY "Service role can manage leads" ON leads
   USING (auth.role() = 'service_role')
   WITH CHECK (auth.role() = 'service_role');
 
+

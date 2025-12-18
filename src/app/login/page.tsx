@@ -13,6 +13,26 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [setupRequired, setSetupRequired] = useState(false);
 
+  // Check for error query param
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "no_org") {
+      setError("No organization found. Creating demo organization...");
+      // Auto-create demo org
+      const createDemoOrg = async () => {
+        try {
+          const response = await fetch("/api/demo/seed", { method: "POST" });
+          if (response.ok) {
+            window.location.href = "/dashboard";
+          }
+        } catch (err) {
+          setError("Failed to create organization. Please contact support.");
+        }
+      };
+      createDemoOrg();
+    }
+  }, []);
+
   // Check if Supabase is configured on mount
   useEffect(() => {
     try {
@@ -43,8 +63,15 @@ export default function LoginPage() {
     });
 
     if (signInError) {
+      console.error("Sign in error:", signInError);
+      
       // If user doesn't exist, try to sign up
-      if (signInError.message.includes("Invalid login credentials") || signInError.message.includes("Email not confirmed")) {
+      if (
+        signInError.message.includes("Invalid login credentials") ||
+        signInError.message.includes("Email not confirmed") ||
+        signInError.message.includes("User not found")
+      ) {
+        console.log("Attempting to sign up new user...");
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -57,8 +84,12 @@ export default function LoginPage() {
         });
 
         if (signUpError) {
+          console.error("Sign up error:", signUpError);
           // Check if it's an email validation error
-          if (signUpError.message.includes("invalid") || signUpError.message.includes("Email")) {
+          if (
+            signUpError.message.includes("invalid") ||
+            signUpError.message.includes("Email")
+          ) {
             setError("Please enter a valid email address");
           } else {
             setError(signUpError.message);
@@ -69,27 +100,66 @@ export default function LoginPage() {
 
         // If email confirmation is required, show message
         if (signUpData.user && !signUpData.session) {
-          setError("Please check your email to confirm your account before signing in.");
+          setError(
+            "Please check your email to confirm your account before signing in."
+          );
           setLoading(false);
           return;
         }
 
-        // After signup, redirect to dashboard (profile will be created via trigger or manually)
-        if (signUpData.session) {
-          router.push("/dashboard");
-          router.refresh();
+        // After signup, create demo organization and redirect
+        if (signUpData.session && signUpData.user) {
+          console.log("Sign up successful, creating demo organization...");
+          
+          // Create demo organization for new user
+          try {
+            const seedResponse = await fetch("/api/demo/seed", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+            });
+            
+            if (seedResponse.ok) {
+              const seedData = await seedResponse.json();
+              console.log("Demo organization created:", seedData.organizationId);
+            } else {
+              console.warn("Failed to create demo org, but continuing...");
+            }
+          } catch (err) {
+            console.error("Error creating demo org:", err);
+            // Continue anyway - user can create org manually
+          }
+          
+          // Wait a bit for cookies to be set
+          await new Promise((resolve) => setTimeout(resolve, 200));
+          window.location.href = "/dashboard";
           return;
         }
+      } else {
+        setError(signInError.message);
+        setLoading(false);
+        return;
       }
-
-      setError(signInError.message);
-      setLoading(false);
-      return;
     }
 
-    if (data.user) {
-      router.push("/dashboard");
-      router.refresh();
+    if (data?.user && data?.session) {
+      console.log("Sign in successful, user:", data.user.id, "session:", data.session.access_token ? "present" : "missing");
+      
+      // Verify session is set by checking auth state
+      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      if (!currentSession) {
+        console.error("Session not set after sign in");
+        setError("Failed to establish session. Please try again.");
+        setLoading(false);
+        return;
+      }
+      
+      console.log("Session verified, redirecting...");
+      // Use window.location.href to ensure full page reload and cookie transmission
+      window.location.href = "/dashboard";
+    } else {
+      console.error("Sign in failed: no user or session", { user: data?.user, session: data?.session });
+      setError("Failed to sign in. Please check your credentials and try again.");
+      setLoading(false);
     }
   };
 

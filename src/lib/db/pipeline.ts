@@ -1,19 +1,19 @@
 // Architected by Ayman Dakir (aymandakir) – 2025-12
 
 import { createServerSupabaseClient } from "../supabase/server";
-import type { PipelineStage, CreatePipelineStage, UpdatePipelineStage } from "../validation";
+import type { PipelineStage, CreatePipelineStage, UpdatePipelineStage } from "../validation/v2";
 
 /**
  * Get all pipeline stages for a company
  */
 export async function getPipelineStages(
-  companyId: string
+  organizationId: string
 ): Promise<PipelineStage[]> {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("pipeline_stages")
     .select("*")
-    .eq("company_id", companyId)
+    .eq("organization_id", organizationId)
     .order("position", { ascending: true });
 
   if (error) {
@@ -28,14 +28,14 @@ export async function getPipelineStages(
  */
 export async function getPipelineStageById(
   stageId: string,
-  companyId: string
+  organizationId: string
 ): Promise<PipelineStage | null> {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("pipeline_stages")
     .select("*")
     .eq("id", stageId)
-    .eq("company_id", companyId)
+    .eq("organization_id", organizationId)
     .single();
 
   if (error) {
@@ -53,14 +53,14 @@ export async function getPipelineStageById(
  */
 export async function createPipelineStage(
   data: CreatePipelineStage,
-  companyId: string
+  organizationId: string
 ): Promise<PipelineStage> {
   const supabase = await createServerSupabaseClient();
   const { data: stage, error } = await supabase
     .from("pipeline_stages")
     .insert({
       ...data,
-      company_id: companyId,
+      organization_id: organizationId,
     })
     .select()
     .single();
@@ -78,14 +78,14 @@ export async function createPipelineStage(
 export async function updatePipelineStage(
   id: string,
   data: UpdatePipelineStage,
-  companyId: string
+  organizationId: string
 ): Promise<PipelineStage> {
   const supabase = await createServerSupabaseClient();
   const { data: stage, error } = await supabase
     .from("pipeline_stages")
     .update(data)
     .eq("id", id)
-    .eq("company_id", companyId)
+    .eq("organization_id", organizationId)
     .select()
     .single();
 
@@ -101,7 +101,7 @@ export async function updatePipelineStage(
  */
 export async function reorderPipelineStages(
   stageIds: string[],
-  companyId: string
+  organizationId: string
 ): Promise<PipelineStage[]> {
   const supabase = await createServerSupabaseClient();
   const updates = stageIds.map((id, index) => ({
@@ -115,12 +115,12 @@ export async function reorderPipelineStages(
       .from("pipeline_stages")
       .update({ position: update.position })
       .eq("id", update.id)
-      .eq("company_id", companyId)
+      .eq("organization_id", organizationId)
   );
 
   await Promise.all(promises);
 
-  return getPipelineStages(companyId);
+  return getPipelineStages(organizationId);
 }
 
 /**
@@ -128,21 +128,21 @@ export async function reorderPipelineStages(
  */
 export async function deletePipelineStage(
   stageId: string,
-  companyId: string,
+  organizationId: string,
   reassignToStageId?: string
 ): Promise<void> {
   const supabase = await createServerSupabaseClient();
 
-  // If reassigning, move all leads first
+  // If reassigning, move all deals first
   if (reassignToStageId) {
     const { error: updateError } = await supabase
-      .from("leads")
+      .from("deals")
       .update({ stage_id: reassignToStageId })
       .eq("stage_id", stageId)
-      .eq("company_id", companyId);
+      .eq("organization_id", organizationId);
 
     if (updateError) {
-      throw new Error(`Failed to reassign leads: ${updateError.message}`);
+      throw new Error(`Failed to reassign deals: ${updateError.message}`);
     }
   }
 
@@ -150,7 +150,7 @@ export async function deletePipelineStage(
     .from("pipeline_stages")
     .delete()
     .eq("id", stageId)
-    .eq("company_id", companyId);
+    .eq("organization_id", organizationId);
 
   if (error) {
     throw new Error(`Failed to delete pipeline stage: ${error.message}`);

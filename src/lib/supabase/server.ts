@@ -44,11 +44,19 @@ export async function createServerSupabaseClient() {
  * Use only for seeding and admin operations
  */
 export function createAdminSupabaseClient() {
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl) {
     throw new Error(
-      "Missing Supabase environment variables. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your .env.local file."
+      "Missing Supabase environment variables. Please set NEXT_PUBLIC_SUPABASE_URL in your .env.local file."
     );
   }
-  return createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY || supabaseAnonKey);
+  
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is required for admin operations. Please set it in your .env.local file."
+    );
+  }
+  
+  return createClient(supabaseUrl, serviceRoleKey);
 }
 

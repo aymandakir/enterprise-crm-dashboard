@@ -1,29 +1,23 @@
-// Original implementation: Ayman Dakir (aymandakir) – 2025-12
+// Architected by Ayman Dakir (aymandakir) – 2025-12
 
 import { redirect } from "next/navigation";
-import { getCurrentUserCompany } from "@/lib/auth/getCurrentUserCompany";
-import { getLeadsByCompany } from "@/lib/db/leads";
-import { getPipelineStages } from "@/lib/db/pipeline";
-import LeadsClient from "./leads-client";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getUserOrganizations } from "@/lib/db/organizations";
 
 export default async function LeadsPage() {
-  let userCompany;
-  try {
-    userCompany = await getCurrentUserCompany();
-  } catch {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
     redirect("/login");
   }
 
-  // Use centralized DB access functions
-  const stages = await getPipelineStages(userCompany.company.id);
-  const leads = await getLeadsByCompany(userCompany.company.id);
+  const userOrgs = await getUserOrganizations(user.id);
+  if (userOrgs.length === 0) {
+    redirect("/login");
+  }
 
-  return (
-    <LeadsClient
-      initialStages={stages || []}
-      initialLeads={leads || []}
-      companyPlan={userCompany.company.plan}
-    />
-  );
+  redirect(`/dashboard/${userOrgs[0].slug}/deals`);
 }
-
