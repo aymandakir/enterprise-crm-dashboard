@@ -21,7 +21,26 @@ export interface ScoringResult {
 }
 
 /**
- * Enhanced AI lead scoring using historical data and ML factors
+ * Enhanced AI lead scoring using historical data and ML factors.
+ * 
+ * This function calculates a comprehensive score (0-100) for a deal by:
+ * 1. Analyzing deal age, activity count, stage progress, contact engagement
+ * 2. Considering company size and historical win rates
+ * 3. Using GPT-4o to synthesize factors into a final score with rationale
+ * 4. Falling back to factor-based scoring if AI call fails
+ * 
+ * The score is stored in the deals table and used for prioritization in the UI.
+ * 
+ * @param dealId - UUID of the deal to score
+ * @returns ScoringResult with score (0-100), rationale (string), and factors (object)
+ * @throws Error if deal not found or database error occurs
+ * 
+ * @example
+ * ```ts
+ * const result = await scoreDeal("deal-uuid");
+ * console.log(result.score); // 85
+ * console.log(result.rationale); // "High engagement, strong company..."
+ * ```
  */
 export async function scoreDeal(dealId: string): Promise<ScoringResult> {
   const supabase = await createServerSupabaseClient();
@@ -46,7 +65,12 @@ export async function scoreDeal(dealId: string): Promise<ScoringResult> {
   }
 
   // Calculate factors
-  const factors = await calculateScoringFactors(deal as any);
+  interface DealWithRelations extends Deal {
+    contact?: unknown;
+    company?: { size?: string };
+    activities?: { count: number }[];
+  }
+  const factors = await calculateScoringFactors(deal as DealWithRelations);
 
   // Build prompt with factors
   const prompt = buildScoringPrompt(deal as Deal, factors);
@@ -56,7 +80,7 @@ export async function scoreDeal(dealId: string): Promise<ScoringResult> {
       model: openai("gpt-4o"),
       prompt,
       maxTokens: 200,
-    } as any);
+    } as Parameters<typeof generateText>[0]);
 
     // Parse score and rationale from AI response
     const scoreMatch = text.match(/score[:\s]+(\d+)/i);
@@ -87,7 +111,12 @@ export async function scoreDeal(dealId: string): Promise<ScoringResult> {
 /**
  * Calculate scoring factors from deal data
  */
-async function calculateScoringFactors(deal: any): Promise<ScoringFactors> {
+interface DealWithRelations extends Deal {
+  contact?: unknown;
+  company?: { size?: string };
+  activities?: { count: number }[];
+}
+async function calculateScoringFactors(deal: DealWithRelations): Promise<ScoringFactors> {
   const supabase = await createServerSupabaseClient();
   const now = new Date();
   const dealCreated = new Date(deal.created_at);

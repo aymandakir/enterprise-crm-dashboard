@@ -18,10 +18,19 @@ export default async function OrgDashboardLayout({
 }) {
   const { orgSlug } = await params;
 
+  console.log("[OrgLayout] Loading layout for org:", orgSlug);
+  
   let orgContext;
   try {
     orgContext = await getCurrentOrg(orgSlug);
-  } catch {
+    console.log("[OrgLayout] Successfully loaded org context:", orgContext.organization.name);
+  } catch (error) {
+    console.error("[OrgLayout] Failed to get org context:", error);
+    // Log the specific error to help debug
+    if (error instanceof Error) {
+      console.error("[OrgLayout] Error message:", error.message);
+      console.error("[OrgLayout] Error stack:", error.stack);
+    }
     redirect("/login");
   }
 
@@ -54,6 +63,8 @@ export default async function OrgDashboardLayout({
     .substring(0, 2)
     .toUpperCase() || "U";
 
+  const isDemoOrg = orgContext.organization.slug === "demo-company";
+
   return (
     <div className="flex h-screen bg-background">
       {/* Sidebar */}
@@ -64,6 +75,14 @@ export default async function OrgDashboardLayout({
               CRM Dashboard
             </h1>
           </div>
+          {isDemoOrg && (
+            <div className="border-b border-sidebar-border/50 bg-yellow-500/10 px-6 py-2">
+              <div className="flex items-center gap-2 text-xs font-medium text-yellow-700 dark:text-yellow-400">
+                <span className="h-2 w-2 rounded-full bg-yellow-500" aria-hidden="true" />
+                Demo Workspace
+              </div>
+            </div>
+          )}
           <nav className="flex-1 space-y-1 p-4">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -90,6 +109,11 @@ export default async function OrgDashboardLayout({
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
+            {isDemoOrg && (
+              <span className="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs font-medium text-yellow-700 dark:text-yellow-400 backdrop-blur-sm">
+                Demo
+              </span>
+            )}
             <span
               className={`rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm transition-all ${planBadgeColor}`}
             >

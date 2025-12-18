@@ -3,7 +3,7 @@
 // Architected by Ayman Dakir (aymandakir) – 2025-12
 
 import { useState } from "react";
-import { CreditCard, Users, Building2 } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import type { Organization, MemberRole } from "@/lib/validation/v2";
 import { PLAN_LIMITS } from "@/lib/billing/plans-client";
 
@@ -15,8 +15,14 @@ interface SettingsClientProps {
 function SettingsClient({ organization, userRole }: SettingsClientProps) {
   const [loading, setLoading] = useState(false);
   const planLimits = PLAN_LIMITS[organization.plan];
+  const isDemoOrg = organization.slug === "demo-company";
 
   const handleUpgrade = async () => {
+    // Prevent upgrades for demo organizations
+    if (isDemoOrg) {
+      alert("Demo workspaces cannot process real payments. Please create a real organization to upgrade your plan.");
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch("/api/billing/checkout", {
@@ -64,6 +70,24 @@ function SettingsClient({ organization, userRole }: SettingsClientProps) {
           Manage your organization settings and billing
         </p>
       </div>
+
+      {/* Demo Warning */}
+      {isDemoOrg && (
+        <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 backdrop-blur-sm">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 h-5 w-5 rounded-full bg-yellow-500 flex-shrink-0" aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-semibold text-yellow-700 dark:text-yellow-400">
+                Demo Workspace
+              </h3>
+              <p className="mt-1 text-xs text-yellow-600 dark:text-yellow-500 leading-relaxed">
+                This is a demo workspace with sample data. Real payments and email actions are disabled. 
+                Create a real organization to use production features.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Organization Info */}
       <div className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/80 p-6 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-accent/30 hover:shadow-md">
@@ -116,15 +140,21 @@ function SettingsClient({ organization, userRole }: SettingsClientProps) {
                   <p>• {planLimits.max_ai_scoring_per_month === -1 ? "Unlimited" : planLimits.max_ai_scoring_per_month.toLocaleString()} AI scoring calls/month</p>
                 </div>
               </div>
-              {organization.plan !== "enterprise" && (
+              {organization.plan !== "enterprise" && !isDemoOrg && (
                 <button
                   onClick={handleUpgrade}
                   disabled={loading}
-                  className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all duration-150 hover:bg-primary/90 hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all duration-150 hover:bg-primary/90 hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  aria-label="Upgrade plan"
                 >
-                  <CreditCard className="h-4 w-4" />
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
                   {loading ? "Processing..." : "Upgrade Plan"}
                 </button>
+              )}
+              {isDemoOrg && (
+                <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3 text-xs text-yellow-700 dark:text-yellow-400 backdrop-blur-sm">
+                  Upgrades disabled for demo workspaces
+                </div>
               )}
             </div>
 

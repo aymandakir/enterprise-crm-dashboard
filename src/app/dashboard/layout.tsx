@@ -18,20 +18,21 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  let userOrgs;
   try {
     // Get user's organizations
-    const userOrgs = await getUserOrganizations(user.id);
-
-    if (userOrgs.length === 0) {
-      redirect("/login");
-    }
-
-    // If accessing /dashboard directly, redirect to first org
-    // Otherwise, children will handle the org-scoped routes
-    return <>{children}</>;
-  } catch (error) {
+    userOrgs = await getUserOrganizations(user.id);
+  } catch {
     // If new schema doesn't exist, fall back to old routes
     // The old routes will handle the legacy schema
     return <>{children}</>;
   }
+
+  if (userOrgs.length === 0) {
+    redirect("/login");
+  }
+
+  // If accessing /dashboard directly, redirect to first org
+  // Otherwise, children will handle the org-scoped routes
+  return <>{children}</>;
 }

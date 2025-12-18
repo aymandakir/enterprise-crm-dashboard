@@ -33,7 +33,7 @@ Provide insights and recommendations in a professional, executive-friendly tone.
       model: openai("gpt-4o"),
       prompt,
       maxTokens: 150,
-    } as any);
+    } as Parameters<typeof generateText>[0]);
 
     return NextResponse.json({ summary: text });
   } catch (error) {

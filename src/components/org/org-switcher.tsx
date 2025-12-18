@@ -2,7 +2,7 @@
 
 // Architected by Ayman Dakir (aymandakir) – 2025-12
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { ChevronDown, Building2, Check } from "lucide-react";
 import type { Organization } from "@/lib/validation/v2";

@@ -29,6 +29,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Prevent Stripe checkout for demo organizations
+    const { getOrganizationById } = await import("@/lib/db/organizations");
+    const org = await getOrganizationById(organization_id, user.id);
+    if (org?.slug === "demo-company") {
+      logger.warn("Stripe checkout blocked for demo organization", {
+        userId: user.id,
+        organizationId: organization_id,
+        action: "create_checkout",
+      });
+      return NextResponse.json(
+        { error: "Demo workspaces cannot process real payments. Please create a real organization to upgrade." },
+        { status: 403 }
+      );
+    }
+
     // Verify user is admin/owner
     try {
       await requireRole(organization_id, user.id, ["owner", "admin"]);

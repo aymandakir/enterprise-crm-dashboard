@@ -29,16 +29,16 @@ export async function getCurrentUserCompany(): Promise<CurrentUserCompany> {
   }
 
   // Get profile with company
-  let { data: profile, error: profileError } = await supabase
+  let { data: profile } = await supabase
     .from("profiles")
     .select("*, company:companies(*)")
     .eq("id", user.id)
     .single();
 
   // If profile doesn't exist, create it (fallback if trigger didn't run)
-  if (profileError || !profile) {
+  if (!profile) {
     // Try to find existing company first (alpha-agency should exist from seeding)
-    let { data: defaultCompany, error: companyError } = await supabase
+    let { data: defaultCompany } = await supabase
       .from("companies")
       .select("*")
       .eq("slug", "alpha-agency")
@@ -70,6 +70,7 @@ export async function getCurrentUserCompany(): Promise<CurrentUserCompany> {
       .select("*, company:companies(*)")
       .single();
 
+    let finalProfile = profile;
     if (createProfileError) {
       // If it's a unique constraint violation, the profile already exists - fetch it
       if (createProfileError.code === '23505' || createProfileError.message.includes('duplicate') || createProfileError.message.includes('unique')) {
@@ -80,7 +81,7 @@ export async function getCurrentUserCompany(): Promise<CurrentUserCompany> {
           .single();
         
         if (existingProfile) {
-          profile = existingProfile;
+          finalProfile = existingProfile;
         } else {
           throw new Error("Profile exists but could not be retrieved. Please refresh the page.");
         }
@@ -98,13 +99,19 @@ export async function getCurrentUserCompany(): Promise<CurrentUserCompany> {
         .single();
       
       if (existingProfile) {
-        profile = existingProfile;
+        finalProfile = existingProfile;
       } else {
         throw new Error("Profile creation returned no data. Please try again.");
       }
     } else {
-      profile = newProfile;
+      finalProfile = newProfile;
     }
+    
+    profile = finalProfile;
+  }
+
+  if (!profile) {
+    throw new Error("Profile not found");
   }
 
   const company = profile.company as Company;

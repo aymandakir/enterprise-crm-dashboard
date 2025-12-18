@@ -33,7 +33,28 @@ const PRICE_IDS: Record<OrganizationPlan, string> = {
 };
 
 /**
- * Create or get Stripe customer for organization
+ * Create or get Stripe customer for organization.
+ * 
+ * This function checks if the organization already has a Stripe customer ID stored.
+ * If not, it creates a new Stripe customer and saves the ID to the database.
+ * 
+ * **Demo Mode Safety**: This function will throw an error if called for demo organizations
+ * (slug === "demo-company") to prevent accidental Stripe operations.
+ * 
+ * @param organizationId - UUID of the organization
+ * @param organizationName - Display name for the Stripe customer
+ * @param email - Optional email address for the customer
+ * @returns Promise resolving to Stripe customer ID (e.g., "cus_xxx")
+ * @throws Error if organization is demo mode, Stripe API fails, or database update fails
+ * 
+ * @example
+ * ```ts
+ * const customerId = await getOrCreateStripeCustomer(
+ *   "org-uuid",
+ *   "Acme Corp",
+ *   "billing@acme.com"
+ * );
+ * ```
  */
 export async function getOrCreateStripeCustomer(
   organizationId: string,
@@ -42,17 +63,22 @@ export async function getOrCreateStripeCustomer(
 ): Promise<string> {
   const supabase = await createServerSupabaseClient();
   
-  // Check if customer already exists
-  const { data: org } = await supabase
+  // Check if this is a demo organization (prevent Stripe operations)
+  const { data: orgCheck } = await supabase
     .from("organizations")
-    .select("stripe_customer_id")
+    .select("slug, stripe_customer_id")
     .eq("id", organizationId)
     .single();
-
-  if (org?.stripe_customer_id) {
-    return org.stripe_customer_id;
+  
+  if (orgCheck?.slug === "demo-company") {
+    throw new Error("Cannot create Stripe customer for demo organization");
   }
-
+  
+  // Check if customer already exists
+  if (orgCheck?.stripe_customer_id) {
+    return orgCheck.stripe_customer_id;
+  }
+  
   // Create new Stripe customer
   const customer = await stripe.customers.create({
     name: organizationName,
@@ -72,7 +98,33 @@ export async function getOrCreateStripeCustomer(
 }
 
 /**
- * Create checkout session for plan upgrade
+ * Create Stripe checkout session for plan upgrade.
+ * 
+ * This function creates a Stripe Checkout Session that allows users to upgrade
+ * their organization's plan. The session includes:
+ * - Customer creation/linking
+ * - Per-seat pricing based on current member count
+ * - Success/cancel redirect URLs
+ * - Organization metadata for webhook processing
+ * 
+ * **Demo Mode Safety**: This function will throw an error if called for demo organizations
+ * to prevent accidental Stripe checkout sessions.
+ * 
+ * @param organizationId - UUID of the organization
+ * @param plan - Target plan: "starter" | "pro" | "enterprise"
+ * @param seats - Number of seats (members) to include in subscription
+ * @returns Promise resolving to Stripe Checkout Session URL
+ * @throws Error if organization is demo mode, not authenticated, plan not configured, or Stripe API fails
+ * 
+ * @example
+ * ```ts
+ * const checkoutUrl = await createCheckoutSession(
+ *   "org-uuid",
+ *   "pro",
+ *   5
+ * );
+ * // Redirect user to checkoutUrl
+ * ```
  */
 export async function createCheckoutSession(
   organizationId: string,
@@ -97,6 +149,11 @@ export async function createCheckoutSession(
 
   if (!org) {
     throw new Error("Organization not found");
+  }
+
+  // Prevent Stripe operations for demo organizations
+  if (org.slug === "demo-company") {
+    throw new Error("Cannot create checkout session for demo organization");
   }
 
   const priceId = PRICE_IDS[plan];
@@ -140,7 +197,21 @@ export async function createCheckoutSession(
 }
 
 /**
- * Update subscription quantity (seats)
+ * Update Stripe subscription quantity (number of seats).
+ * 
+ * This function updates the quantity of a Stripe subscription, typically called
+ * when members are added or removed from an organization. The subscription
+ * will be prorated automatically by Stripe.
+ * 
+ * @param subscriptionId - Stripe subscription ID (e.g., "sub_xxx")
+ * @param quantity - New quantity (number of seats)
+ * @returns Promise that resolves when update completes
+ * @throws Error if Stripe API fails or subscription not found
+ * 
+ * @example
+ * ```ts
+ * await updateSubscriptionQuantity("sub_xxx", 10);
+ * ```
  */
 export async function updateSubscriptionQuantity(
   subscriptionId: string,
@@ -159,18 +230,57 @@ export async function updateSubscriptionQuantity(
 }
 
 /**
- * Sync Stripe subscription to database
+ * Sync Stripe subscription data to the database.
+ * 
+ * This function is typically called from Stripe webhooks when subscription
+ * events occur (created, updated, deleted). It:
+ * - Retrieves subscription details from Stripe
+ * - Updates or creates subscription record in database
+ * - Updates organization's subscription status and seat limits
+ * - Handles period dates, cancellation status, and metadata
+ * 
+ * **Note**: This function does NOT prevent demo org operations, as it's called
+ * from webhooks and should process all valid Stripe events.
+ * 
+ * @param stripeSubscriptionId - Stripe subscription ID (e.g., "sub_xxx")
+ * @returns Promise that resolves when sync completes
+ * @throws Error if subscription not found, organization ID missing, or database update fails
+ * 
+ * @example
+ * ```ts
+ * // Called from webhook handler
+ * await syncSubscriptionFromStripe(event.data.object.id);
+ * ```
  */
 export async function syncSubscriptionFromStripe(
   stripeSubscriptionId: string
 ): Promise<void> {
-  const subscription = await stripe.subscriptions.retrieve(stripeSubscriptionId) as any;
+  const subscriptionResponse = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  // Stripe SDK returns Response<Subscription> but we need Subscription
+  // Access properties via type assertion
+  interface SubscriptionData {
+    id: string;
+    customer: string | { id: string } | null;
+    status: string;
+    metadata?: { organization_id?: string; plan?: string };
+    current_period_start: number;
+    current_period_end: number;
+    cancel_at_period_end: boolean;
+    items?: {
+      data?: Array<{ quantity?: number }>;
+    };
+  }
+  const subscription = subscriptionResponse as unknown as SubscriptionData;
   const supabase = await createServerSupabaseClient();
 
   const organizationId = subscription.metadata?.organization_id;
   if (!organizationId) {
     throw new Error("Organization ID not found in subscription metadata");
   }
+
+  // Extract period dates - Stripe returns timestamps as numbers
+  const periodStart = subscription.current_period_start || 0;
+  const periodEnd = subscription.current_period_end || 0;
 
   // Update or create subscription record
   const { error } = await supabase
@@ -181,8 +291,8 @@ export async function syncSubscriptionFromStripe(
       stripe_customer_id: typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id || subscription.customer,
       status: subscription.status,
       plan: subscription.metadata?.plan || "starter",
-      current_period_start: new Date((subscription.current_period_start || 0) * 1000).toISOString(),
-      current_period_end: new Date((subscription.current_period_end || 0) * 1000).toISOString(),
+      current_period_start: new Date(periodStart * 1000).toISOString(),
+      current_period_end: new Date(periodEnd * 1000).toISOString(),
       cancel_at_period_end: subscription.cancel_at_period_end || false,
     }, {
       onConflict: "stripe_subscription_id",
@@ -193,7 +303,7 @@ export async function syncSubscriptionFromStripe(
   }
 
   // Update organization
-  const quantity = subscription.items.data[0]?.quantity || 1;
+  const quantity = subscription.items?.data?.[0]?.quantity || 1;
   await supabase
     .from("organizations")
     .update({

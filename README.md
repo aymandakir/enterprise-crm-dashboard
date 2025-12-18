@@ -1,35 +1,52 @@
 # Enterprise CRM Dashboard
 
-AI-powered multi-tenant CRM dashboard built with Next.js 15, TypeScript, Tailwind CSS, and shadcn/ui.
+AI-powered multi-tenant CRM SaaS built with Next.js 15, TypeScript, Tailwind CSS, and shadcn/ui. Production-ready with org-scoped routing, AI lead scoring, real-time updates, Stripe billing, and comprehensive analytics.
 
 **Designed & built by Ayman Dakir (@aymandakir)**
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS + shadcn/ui
-- **Database & Auth**: Supabase (PostgreSQL + Auth + Realtime)
+- **Framework**: Next.js 15 (App Router, Server Components, Server Actions)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS + shadcn/ui + CSS Variables (OKLCH)
+- **Database & Auth**: Supabase (PostgreSQL + Auth + Realtime + RLS)
 - **AI**: Vercel AI SDK + OpenAI GPT-4o
-- **Payments**: Stripe (test mode)
+- **Payments**: Stripe (per-seat billing, webhooks, subscriptions)
+- **State Management**: React hooks + Supabase Realtime subscriptions
+- **Validation**: Zod schemas
+- **Forms**: React Hook Form
 
 ## Features
 
 ### Core Features
 
-- **Multi-tenant Architecture**: Each company has isolated data with Row Level Security (RLS)
-- **AI Lead Scoring**: Automatic lead scoring using GPT-4o with rationale
-- **Realtime Pipeline**: Kanban board with drag-and-drop lead management
-- **Analytics Dashboard**: Charts and insights for leads, pipeline value, and score distribution
-- **Export & Reporting**: CSV export (Pro) and printable PDF reports
-- **Stripe Integration**: Test-mode subscription management with Pro plan features
+- **Multi-tenant Architecture**: Organizations with strict data isolation via Row Level Security (RLS)
+- **Org-scoped Routing**: All routes use `/[orgSlug]/dashboard/*` pattern with org switcher
+- **Role-based Access Control**: Owner, Admin, and Member roles with permission checks
+- **AI Lead Scoring**: Multi-factor scoring (0-100) using GPT-4o with historical data analysis
+- **Realtime Pipeline**: Kanban board with drag-and-drop deal management and live updates
+- **Analytics Dashboard**: Real formulas for conversion rate, sales velocity, win rate, and pipeline metrics
+- **Contacts & Companies**: Full CRM contact management with company relationships
+- **Stripe Per-seat Billing**: Subscription management with plan limits and feature gating
+- **Export & Reporting**: CSV export (Pro+) and printable PDF reports
+- **Demo Mode**: Safe demo workspace seeding for quick showcases
+
+### UX & Accessibility
+
+- **Consistent Empty States**: Clear CTAs and helpful messaging
+- **Keyboard Navigation**: Full keyboard accessibility with focus states
+- **ARIA Labels**: Screen reader friendly throughout
+- **Loading States**: Skeleton loaders prevent layout shift
+- **Error Boundaries**: Graceful error handling with user-friendly messages
+- **Dark/Light Mode**: Full theme support with OKLCH color system
 
 ### Dashboard Pages
 
-- **Overview** (`/dashboard`): KPI cards, hot leads, and recent activity
-- **Leads** (`/dashboard/leads`): Kanban board and table view with drag-and-drop
-- **Analytics** (`/dashboard/analytics`): Charts and filters for lead analysis
-- **Settings** (`/dashboard/settings`): Company info and billing management
+- **Overview** (`/dashboard/[orgSlug]`): KPI cards (Total Deals, Active Deals, Win Rate, Pipeline Value), Hot Deals Today, Recent Activity
+- **Deals** (`/dashboard/[orgSlug]/deals`): Kanban board and table view with drag-and-drop, search, filters, AI score badges
+- **Contacts** (`/dashboard/[orgSlug]/contacts`): Contact list with search and company relationships
+- **Analytics** (`/dashboard/[orgSlug]/analytics`): Charts (Deals by Stage, Score Distribution, Pipeline Value) with date/source filters, AI summary (Pro+)
+- **Settings** (`/dashboard/[orgSlug]/settings`): Organization info, billing, plan limits, upgrade CTAs
 - **Report** (`/dashboard/report`): Printable report page (use browser Print → Save as PDF)
 
 ## Getting Started
@@ -178,31 +195,92 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) and navigate to `/login` to get started.
 
-### Demo Data
+### Demo Mode
 
-The app automatically seeds demo companies (`alpha-agency`, `beta-media`, `gamma-consulting`) on first load in development mode. You can sign up with any email/password combination.
+The app includes a demo mode for quick showcases and testing:
+
+1. **Auto-seeding**: New users automatically get a demo organization (`demo-company`) with sample data
+2. **Manual seeding**: Call `POST /api/demo/seed` after authentication to create/refresh demo data
+3. **Demo safeguards**: Demo workspaces are clearly marked and cannot process real Stripe payments or send emails
+4. **Sample data**: Includes deals across pipeline stages, contacts, companies, and activities
+
+**Demo Organization Features:**
+- Slug: `demo-company`
+- Pre-configured with Pro plan limits
+- Sample deals with AI scores
+- Sample contacts and companies
+- Pipeline stages with probabilities
+
+**Note**: Demo workspaces are visually marked with yellow badges and cannot be upgraded via Stripe.
+
+## Architecture Overview
+
+### Multi-tenant Data Model
+
+- **Organizations**: Top-level tenant isolation
+- **Organization Members**: User-org relationships with roles (owner/admin/member)
+- **Deals**: Sales opportunities linked to organizations
+- **Contacts & Companies**: CRM entities scoped to organizations
+- **Activities**: Audit log for deal/contact changes
+- **Analytics Events**: Time-series data for metrics
+- **Subscriptions**: Stripe subscription sync with usage tracking
+
+### Security
+
+- **Row Level Security (RLS)**: All tables enforce `organization_id` isolation
+- **Role-based Access**: Server-side role checks via `requireRole()`
+- **Auth Context**: `getCurrentOrg()` validates user membership
+- **API Routes**: All routes verify authentication and organization membership
+
+### Key Patterns
+
+- **Server Components**: Data fetching in page components
+- **Client Components**: Interactive UI (Kanban, forms, realtime subscriptions)
+- **Server Actions**: Mutations via API routes with validation
+- **Realtime**: Supabase subscriptions for live updates
+- **Caching**: React cache and Next.js cache for org metadata
 
 ## Project Structure
 
 ```
 src/
 ├── app/
-│   ├── dashboard/          # Dashboard pages
-│   │   ├── leads/         # Leads Kanban & table
-│   │   ├── analytics/     # Analytics charts
-│   │   ├── settings/      # Settings & billing
-│   │   └── report/        # Printable report
-│   ├── api/               # API routes
-│   │   ├── leads/         # Lead CRUD & scoring
-│   │   └── billing/       # Stripe checkout
-│   ├── login/             # Login page
-│   └── credits/           # Easter egg credits page
+│   ├── dashboard/
+│   │   └── [orgSlug]/     # Org-scoped routes
+│   │       ├── page.tsx   # Overview
+│   │       ├── deals/     # Kanban + table
+│   │       ├── contacts/  # Contact list
+│   │       ├── analytics/ # Charts + metrics
+│   │       └── settings/  # Org + billing
+│   ├── api/
+│   │   ├── deals/         # Deal CRUD
+│   │   ├── billing/       # Stripe checkout
+│   │   ├── webhooks/      # Stripe webhooks
+│   │   └── demo/          # Demo seeding
+│   ├── login/             # Auth page
+│   └── credits/           # Easter egg
 ├── lib/
-│   ├── db/                # Database schema & seeding
+│   ├── db/                # Database access layer
+│   │   ├── organizations.ts
+│   │   ├── deals.ts
+│   │   ├── contacts.ts
+│   │   ├── activities.ts
+│   │   └── seed-demo.ts
+│   ├── auth/
+│   │   └── getCurrentOrg.ts  # Org context helper
+│   ├── billing/
+│   │   ├── plans.ts       # Plan limits
+│   │   └── stripe.ts       # Stripe integration
+│   ├── ai/
+│   │   └── scoreDeal.ts   # AI scoring logic
 │   ├── supabase/          # Supabase clients
-│   ├── auth/              # Auth helpers
-│   └── ai/                # AI lead scoring
-└── components/            # Reusable components (if any)
+│   ├── validation/        # Zod schemas
+│   └── logger.ts          # Structured logging
+└── components/
+    ├── ui/                # Reusable UI (empty-state, etc.)
+    ├── deals/             # Deal components
+    ├── analytics/          # Chart components
+    └── org/                # Org switcher
 ```
 
 ## Key Features Explained
@@ -232,6 +310,58 @@ The leads Kanban board subscribes to Supabase Realtime changes, so multiple user
 - Advanced reporting features
 
 ## Development
+
+### Running Locally
+
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Set up environment variables** (see `.env.local` example above)
+
+3. **Set up database**:
+   - Create a Supabase project
+   - Run migration SQL scripts (see Database Setup section)
+   - Enable Realtime for `deals`, `contacts`, and `activities` tables
+
+4. **Run development server**:
+   ```bash
+   npm run dev
+   ```
+
+5. **Access the app**:
+   - Open [http://localhost:3000](http://localhost:3000)
+   - Navigate to `/login` to sign in
+   - New users will automatically get a demo organization
+
+### Demo User Instructions
+
+1. **Sign up** with any email/password (no email confirmation required in dev mode)
+2. **Auto-created demo org**: You'll be redirected to `/dashboard/demo-company`
+3. **Explore features**:
+   - View deals in Kanban board and table views
+   - Filter and search deals
+   - View analytics with real charts
+   - Check contacts and companies
+   - Review settings and plan limits
+
+### Demo Seeding Instructions
+
+To create or refresh demo data:
+
+```bash
+# After signing in, call the API endpoint:
+curl -X POST http://localhost:3000/api/demo/seed \
+  -H "Cookie: your-session-cookie"
+
+# Or use the browser console:
+fetch('/api/demo/seed', { method: 'POST' })
+  .then(r => r.json())
+  .then(console.log)
+```
+
+### Type Checking & Linting
 
 ```bash
 # Type checking
@@ -361,7 +491,11 @@ NEXT_PUBLIC_APP_URL=https://your-domain.com
 
 ### Demo Mode
 
-For quick demos or portfolio showcases, use the demo seeding endpoint:
+The application includes a safe demo mode for quick showcases and testing:
+
+**Auto-Seeding**: New users without organizations automatically get a demo organization (`demo-company`) with sample data.
+
+**Manual Seeding**: Call the demo seeding endpoint after authentication:
 
 ```bash
 # After authentication, POST to:
@@ -370,8 +504,25 @@ POST /api/demo/seed
 # Creates a demo organization with:
 # - Sample deals across pipeline stages
 # - Sample contacts and companies
-# - Pre-configured pipeline stages
+# - Pre-configured pipeline stages with probabilities
+# - AI-scored deals
 ```
+
+**Demo Mode Safeguards**:
+- Demo workspaces are clearly marked with yellow badges in the UI
+- Demo organizations (`slug === "demo-company"`) cannot process real Stripe payments
+- Stripe checkout is blocked for demo organizations (returns 403 error)
+- Demo mode is detected automatically and prevents accidental billing operations
+
+**Demo Organization Features**:
+- Slug: `demo-company`
+- Pre-configured with Pro plan limits
+- Sample deals with AI scores (0-100)
+- Sample contacts and companies
+- Pipeline stages with probabilities
+- Activities and analytics events
+
+**Note**: Demo workspaces are visually marked with yellow badges and cannot be upgraded via Stripe. All demo-related operations are logged for safety.
 
 ## Deployment
 

@@ -6,8 +6,27 @@ import { PLAN_LIMITS, getPlanLimits, hasFeature, type PlanLimits } from "./plans
 export { PLAN_LIMITS, getPlanLimits, hasFeature, type PlanLimits };
 
 /**
- * Check if organization can perform an action based on plan limits
- * This function must be called server-side only
+ * Check if organization can perform an action based on plan limits.
+ * 
+ * This function must be called server-side only. It checks:
+ * - Seat limits (current seats vs max_seats)
+ * - Deal limits (current deal count vs max_deals)
+ * - Contact limits (current contact count vs max_contacts)
+ * - AI scoring limits (monthly usage vs max_ai_scoring_per_month)
+ * 
+ * Returns { allowed: true } if within limits, or { allowed: false, reason: "..." } if limit exceeded.
+ * 
+ * @param organizationId - UUID of the organization
+ * @param limit - Type of limit to check: "seats" | "deals" | "contacts" | "ai_scoring"
+ * @returns Promise resolving to { allowed: boolean, reason?: string }
+ * 
+ * @example
+ * ```ts
+ * const check = await checkPlanLimit(orgId, "deals");
+ * if (!check.allowed) {
+ *   throw new Error(check.reason);
+ * }
+ * ```
  */
 export async function checkPlanLimit(
   organizationId: string,

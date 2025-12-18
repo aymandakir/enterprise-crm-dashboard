@@ -13,19 +13,74 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [setupRequired, setSetupRequired] = useState(false);
 
-  // Check for error query param
+  // Check if user is already logged in and clear session if needed
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const supabase = createClientSupabaseClient();
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (session) {
+          const params = new URLSearchParams(window.location.search);
+          const errorParam = params.get("error");
+          const migrationParam = params.get("migration");
+          
+          // If there's an error or migration param, allow user to stay on login page
+          // Otherwise, they'll be redirected by middleware
+          if (errorParam || migrationParam) {
+            console.log("[Login] User has session but error/migration param present, allowing login page");
+          }
+        }
+      } catch (err) {
+        // Ignore errors - just continue
+      }
+    };
+    
+    checkSession();
+  }, []);
+
+  // Check for error query param - only run once
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("error") === "no_org") {
+      // Check if we've already tried to create an org (prevent infinite loop)
+      const hasTriedCreating = sessionStorage.getItem("triedCreatingOrg");
+      if (hasTriedCreating) {
+        setError("Failed to create organization. Please contact support or try signing in again.");
+        // Clear the flag after showing error
+        sessionStorage.removeItem("triedCreatingOrg");
+        return;
+      }
+      
       setError("No organization found. Creating demo organization...");
+      // Mark that we're trying to create an org
+      sessionStorage.setItem("triedCreatingOrg", "true");
+      
       // Auto-create demo org
       const createDemoOrg = async () => {
         try {
+          console.log("[Login] Attempting to create demo organization...");
           const response = await fetch("/api/demo/seed", { method: "POST" });
+          console.log("[Login] Demo org creation response:", response.status, response.ok);
+          
           if (response.ok) {
+            const data = await response.json();
+            console.log("[Login] Demo org created successfully:", data);
+            // Clear the flag before redirecting
+            sessionStorage.removeItem("triedCreatingOrg");
+            // Small delay to ensure state is updated
+            await new Promise(resolve => setTimeout(resolve, 100));
+            // Remove error param from URL to prevent loop
             window.location.href = "/dashboard";
+          } else {
+            const errorText = await response.text();
+            console.error("[Login] Failed to create org:", response.status, errorText);
+            sessionStorage.removeItem("triedCreatingOrg");
+            setError(`Failed to create organization (${response.status}). Please contact support.`);
           }
         } catch (err) {
+          console.error("[Login] Error creating demo org:", err);
+          sessionStorage.removeItem("triedCreatingOrg");
           setError("Failed to create organization. Please contact support.");
         }
       };
@@ -38,6 +93,8 @@ export default function LoginPage() {
     try {
       createClientSupabaseClient();
     } catch {
+      // Set state in effect is acceptable here for initial setup check
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       setSetupRequired(true);
     }
   }, []);
@@ -50,7 +107,7 @@ export default function LoginPage() {
     let supabase;
     try {
       supabase = createClientSupabaseClient();
-    } catch (err) {
+    } catch {
       setSetupRequired(true);
       setLoading(false);
       return;
@@ -234,6 +291,30 @@ export default function LoginPage() {
         <p className="text-center text-xs text-muted-foreground">
           Demo: Use any email/password. First-time users will be auto-registered.
         </p>
+        
+        {/* Add logout button if user is stuck */}
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const supabase = createClientSupabaseClient();
+                await supabase.auth.signOut();
+                // Clear session storage
+                sessionStorage.clear();
+                // Reload page
+                window.location.href = "/login";
+              } catch (err) {
+                console.error("Error signing out:", err);
+                // Force reload anyway
+                window.location.href = "/login";
+              }
+            }}
+            className="text-xs text-muted-foreground hover:text-foreground underline"
+          >
+            Clear session and start over
+          </button>
+        </div>
       </div>
     </div>
   );

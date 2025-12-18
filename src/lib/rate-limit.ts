@@ -22,7 +22,6 @@ export async function checkRateLimit(
 ): Promise<{ allowed: boolean; remaining: number; resetAt: Date }> {
   const supabase = await createServerSupabaseClient();
   const now = new Date();
-  const windowStart = new Date(now.getTime() - config.windowMs);
 
   // Try to get or create rate limit record
   const { data: existing } = await supabase

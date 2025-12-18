@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Plus, Table2, LayoutGrid, Download } from "lucide-react";
 import { createClientSupabaseClient } from "@/lib/supabase/client";
 import type { PipelineStage, Lead } from "@/lib/validation";
@@ -76,7 +77,7 @@ export default function LeadsClient({
         // Revert on error
         setLeads(initialLeads);
       }
-    } catch (error) {
+    } catch {
       setLeads(initialLeads);
     }
   };
@@ -302,9 +303,9 @@ export default function LeadsClient({
         <div className="rounded-lg border border-border bg-muted/50 p-4 text-center text-sm text-muted-foreground">
           <p>
             Upgrade to Pro to unlock CSV export and advanced features.{" "}
-            <a href="/dashboard/settings" className="font-medium text-primary hover:underline">
+            <Link href="/dashboard/settings" className="font-medium text-primary hover:underline">
               Upgrade now
-            </a>
+            </Link>
           </p>
         </div>
       )}

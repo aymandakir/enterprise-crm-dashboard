@@ -81,7 +81,10 @@ export async function POST(request: NextRequest) {
       }
 
       case "invoice.payment_failed": {
-        const invoice = event.data.object as any;
+        interface StripeInvoice {
+          subscription?: string | { id: string } | null;
+        }
+        const invoice = event.data.object as StripeInvoice;
         const supabase = await createServerSupabaseClient();
         const subscriptionId = invoice.subscription 
           ? (typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription.id)
@@ -96,7 +99,10 @@ export async function POST(request: NextRequest) {
       }
 
       case "invoice.payment_succeeded": {
-        const invoice = event.data.object as any;
+        interface StripeInvoice {
+          subscription?: string | { id: string } | null;
+        }
+        const invoice = event.data.object as StripeInvoice;
         const subscriptionId = invoice.subscription 
           ? (typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription.id)
           : null;

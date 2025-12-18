@@ -39,7 +39,6 @@ export async function middleware(request: NextRequest) {
 
     const {
       data: { user },
-      error: authError,
     } = await supabase.auth.getUser();
 
     // Redirect to login if accessing dashboard without auth
@@ -53,9 +52,21 @@ export async function middleware(request: NextRequest) {
     }
 
     // Redirect to dashboard if accessing login with auth
+    // BUT: Don't redirect if there's an error query param (prevents infinite loop)
+    // Also allow login page to handle its own redirects (e.g., after signup)
     if (request.nextUrl.pathname === "/login" && user) {
-      const redirectPath = request.nextUrl.searchParams.get("redirect") || "/dashboard";
-      return NextResponse.redirect(new URL(redirectPath, request.url));
+      const errorParam = request.nextUrl.searchParams.get("error");
+      const migrationParam = request.nextUrl.searchParams.get("migration");
+      
+      // Only redirect if there's no error and no migration param
+      // This allows the login page to handle error states
+      if (!errorParam && !migrationParam) {
+        const redirectPath = request.nextUrl.searchParams.get("redirect") || "/dashboard";
+        console.log("[Middleware] Redirecting authenticated user from /login to:", redirectPath);
+        return NextResponse.redirect(new URL(redirectPath, request.url));
+      } else {
+        console.log("[Middleware] Allowing login page to handle error/migration state");
+      }
     }
   } catch (error) {
     // If there's an error, just continue without redirects

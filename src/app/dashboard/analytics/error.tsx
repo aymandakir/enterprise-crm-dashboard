@@ -20,7 +20,7 @@ export default function Error({
           Failed to load analytics
         </h2>
         <p className="text-muted-foreground">
-          We couldn't load your analytics data. Please try again.
+          We couldn&apos;t load your analytics data. Please try again.
         </p>
         <button
           onClick={reset}

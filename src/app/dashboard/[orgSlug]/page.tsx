@@ -23,8 +23,6 @@ export default async function OrgDashboardPage({
     redirect("/login");
   }
 
-  const supabase = await createServerSupabaseClient();
-
   // Fetch deals
   const { deals } = await getDeals({
     organizationId: orgContext.organization.id,

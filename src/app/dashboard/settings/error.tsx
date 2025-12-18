@@ -20,7 +20,7 @@ export default function Error({
           Failed to load settings
         </h2>
         <p className="text-muted-foreground">
-          We couldn't load your settings. Please try again.
+          We couldn&apos;t load your settings. Please try again.
         </p>
         <button
           onClick={reset}
