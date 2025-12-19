@@ -113,18 +113,18 @@ export default async function OrgDashboardPage({
         {/* Hero Header */}
         <div className="space-y-4">
           <div className="space-y-2">
-            <h1 className="text-4xl font-bold tracking-tighter text-card-foreground md:text-5xl">
+            <h1 className="text-4xl font-bold tracking-tighter text-[#F8FAFC] md:text-5xl">
               Dashboard Overview
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
+            <p className="text-lg text-[#CBD5E1] leading-relaxed">
               Monitor your pipeline performance and track key metrics
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="group relative overflow-hidden rounded-full border border-accent/30 bg-accent-soft/50 px-4 py-1.5 text-xs font-medium text-accent-foreground backdrop-blur-sm transition-all hover:border-accent/50 hover:bg-accent-soft/70 hover:shadow-sm hover:shadow-accent/20">
+            <div className="group relative overflow-hidden rounded-full border border-[rgba(139,92,246,0.3)] bg-[rgba(139,92,246,0.1)] px-4 py-1.5 text-xs font-medium text-[#A78BFA] backdrop-blur-[24px] transition-all hover:border-[rgba(139,92,246,0.5)] hover:bg-[rgba(139,92,246,0.15)] hover:shadow-[0_0_20px_rgba(139,92,246,0.3)]">
               <span className="relative z-10">Realtime pipeline</span>
             </div>
-            <div className="group relative overflow-hidden rounded-full border border-accent/30 bg-accent-soft/50 px-4 py-1.5 text-xs font-medium text-accent-foreground backdrop-blur-sm transition-all hover:border-accent/50 hover:bg-accent-soft/70 hover:shadow-sm hover:shadow-accent/20">
+            <div className="group relative overflow-hidden rounded-full border border-[rgba(6,182,212,0.3)] bg-[rgba(6,182,212,0.1)] px-4 py-1.5 text-xs font-medium text-[#06B6D4] backdrop-blur-[24px] transition-all hover:border-[rgba(6,182,212,0.5)] hover:bg-[rgba(6,182,212,0.15)] hover:shadow-[0_0_20px_rgba(6,182,212,0.3)]">
               <span className="relative z-10">AI lead scoring enabled</span>
             </div>
           </div>
@@ -137,20 +137,19 @@ export default async function OrgDashboardPage({
             return (
               <div
                 key={kpi.title}
-                className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/80 p-6 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-md hover:shadow-accent/10"
+                className="group glass relative overflow-hidden rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:glow-purple"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-accent-soft/0 via-accent-soft/0 to-accent-soft/10 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
                 <div className="relative flex items-center justify-between">
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">
+                    <p className="text-sm font-medium text-[#94A3B8]">
                       {kpi.title}
                     </p>
-                    <p className="text-2xl font-bold tracking-tight text-card-foreground">
+                    <p className="text-2xl font-bold tracking-tight bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
                       {kpi.value}
                     </p>
                   </div>
-                  <div className="rounded-full bg-primary/10 p-3 transition-all group-hover:bg-primary/15 group-hover:scale-110">
-                    <Icon className="h-5 w-5 text-primary transition-transform group-hover:scale-110" />
+                  <div className="rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#06B6D4] p-3 transition-all group-hover:scale-110">
+                    <Icon className="h-5 w-5 text-[#0A0A1A] transition-transform group-hover:scale-110" />
                   </div>
                 </div>
               </div>
@@ -160,40 +159,40 @@ export default async function OrgDashboardPage({
 
         <div className="grid gap-6 md:grid-cols-2">
           {/* Hot Deals Today */}
-          <div className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-accent/30 hover:shadow-md">
-            <div className="absolute top-0 h-1 w-full bg-gradient-to-r from-accent via-primary to-accent-soft opacity-0 transition-opacity group-hover:opacity-100" />
-            <div className="border-b border-border/50 p-6">
-              <h2 className="text-lg font-semibold tracking-tight text-card-foreground">
+          <div className="group glass relative overflow-hidden rounded-xl transition-all duration-300 hover:glow-purple">
+            <div className="absolute top-0 h-1 w-full bg-gradient-to-r from-[#8B5CF6] via-[#06B6D4] to-[#8B5CF6] opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="border-b border-[rgba(139,92,246,0.2)] p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-[#F8FAFC]">
                 Hot Deals Today
               </h2>
             </div>
             <div className="p-6">
               {hotDeals.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No active deals yet</p>
+                <p className="text-sm text-[#94A3B8]">No active deals yet</p>
               ) : (
                 <div className="space-y-3">
                   {hotDeals.map((deal) => {
                     const scoreColor =
                       (deal.score || 0) >= 70
-                        ? "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30"
+                        ? "bg-[rgba(16,185,129,0.2)] text-[#10B981] border-[rgba(16,185,129,0.3)]"
                         : (deal.score || 0) >= 40
-                        ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
-                        : "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30";
+                        ? "bg-[rgba(6,182,212,0.2)] text-[#06B6D4] border-[rgba(6,182,212,0.3)]"
+                        : "bg-[rgba(239,68,68,0.2)] text-[#EF4444] border-[rgba(239,68,68,0.3)]";
                     return (
                       <div
                         key={deal.id}
-                        className="group/item flex items-center justify-between rounded-lg border border-border/50 bg-background/50 p-3 transition-all duration-150 hover:border-accent/40 hover:bg-accent-soft/30 hover:shadow-sm"
+                        className="group/item flex items-center justify-between rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.05)] p-3 transition-all duration-200 hover:border-[rgba(139,92,246,0.4)] hover:bg-[rgba(255,255,255,0.08)] hover:shadow-[0_0_10px_rgba(139,92,246,0.2)]"
                       >
                         <div>
-                          <p className="font-medium text-card-foreground">
+                          <p className="font-medium text-[#F8FAFC]">
                             {deal.name}
                           </p>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-sm text-[#CBD5E1]">
                             €{(deal.value || 0).toLocaleString()}
                           </p>
                         </div>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm transition-all ${scoreColor}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium backdrop-blur-[24px] transition-all ${scoreColor}`}
                         >
                           {deal.score || 50}
                         </span>
@@ -206,28 +205,28 @@ export default async function OrgDashboardPage({
           </div>
 
           {/* Recent Activity */}
-          <div className="group relative overflow-hidden rounded-xl border border-border/50 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-accent/30 hover:shadow-md">
-            <div className="absolute top-0 h-1 w-full bg-gradient-to-r from-accent via-primary to-accent-soft opacity-0 transition-opacity group-hover:opacity-100" />
-            <div className="border-b border-border/50 p-6">
-              <h2 className="text-lg font-semibold tracking-tight text-card-foreground">
+          <div className="group glass relative overflow-hidden rounded-xl transition-all duration-300 hover:glow-cyan">
+            <div className="absolute top-0 h-1 w-full bg-gradient-to-r from-[#06B6D4] via-[#8B5CF6] to-[#06B6D4] opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="border-b border-[rgba(139,92,246,0.2)] p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-[#F8FAFC]">
                 Recent Activity
               </h2>
             </div>
             <div className="p-6">
               {activities.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No activity yet</p>
+                <p className="text-sm text-[#94A3B8]">No activity yet</p>
               ) : (
                 <div className="space-y-3">
                   {activities.map((activity) => (
                     <div
                       key={activity.id}
-                      className="group/item flex items-center justify-between rounded-lg border border-border/50 bg-background/50 p-3 text-sm transition-all duration-150 hover:border-accent/40 hover:bg-accent-soft/30 hover:shadow-sm"
+                      className="group/item flex items-center justify-between rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.05)] p-3 text-sm transition-all duration-200 hover:border-[rgba(6,182,212,0.4)] hover:bg-[rgba(255,255,255,0.08)] hover:shadow-[0_0_10px_rgba(6,182,212,0.2)]"
                     >
                       <div>
-                        <p className="font-medium text-card-foreground">
+                        <p className="font-medium text-[#F8FAFC]">
                           {activity.title}
                         </p>
-                        <p className="text-muted-foreground">
+                        <p className="text-[#CBD5E1]">
                           {new Date(activity.occurred_at).toLocaleDateString()}
                         </p>
                       </div>

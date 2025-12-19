@@ -6,7 +6,6 @@ import { LayoutDashboard, Users, Building2, BarChart3, Settings, Menu } from "lu
 import { getCurrentOrg } from "@/lib/auth/getCurrentOrg";
 import { getUserOrganizations } from "@/lib/db/organizations";
 import { OrgSwitcher } from "@/components/org/org-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export default async function OrgDashboardLayout({
@@ -66,19 +65,19 @@ export default async function OrgDashboardLayout({
   const isDemoOrg = orgContext.organization.slug === "demo-company";
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-[#0A0A1A]">
       {/* Sidebar */}
-      <aside className="hidden w-64 border-r border-sidebar-border/50 bg-sidebar/80 backdrop-blur-xl md:block">
+      <aside className="hidden w-64 border-r border-[rgba(139,92,246,0.2)] bg-[rgba(26,15,43,0.8)] backdrop-blur-[24px] md:block">
         <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center border-b border-sidebar-border/50 px-6">
-            <h1 className="text-lg font-semibold tracking-tight text-sidebar-foreground">
+          <div className="flex h-16 items-center border-b border-[rgba(139,92,246,0.2)] px-6">
+            <h1 className="text-lg font-semibold tracking-tight text-[#F8FAFC]">
               CRM Dashboard
             </h1>
           </div>
           {isDemoOrg && (
-            <div className="border-b border-sidebar-border/50 bg-yellow-500/10 px-6 py-2">
-              <div className="flex items-center gap-2 text-xs font-medium text-yellow-700 dark:text-yellow-400">
-                <span className="h-2 w-2 rounded-full bg-yellow-500" aria-hidden="true" />
+            <div className="border-b border-[rgba(139,92,246,0.2)] bg-[rgba(6,182,212,0.1)] px-6 py-2">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#06B6D4]">
+                <span className="h-2 w-2 rounded-full bg-[#06B6D4] animate-pulse" aria-hidden="true" />
                 Demo Workspace
               </div>
             </div>
@@ -100,7 +99,7 @@ export default async function OrgDashboardLayout({
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="flex h-16 items-center justify-between border-b border-border/50 bg-card/80 backdrop-blur-xl px-4 md:px-6">
+        <header className="flex h-16 items-center justify-between border-b border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.08)] backdrop-blur-[24px] px-4 md:px-6">
           <div className="flex items-center gap-4">
             <button className="md:hidden transition-colors hover:text-accent-foreground">
               <Menu className="h-5 w-5" />
@@ -108,32 +107,42 @@ export default async function OrgDashboardLayout({
             <OrgSwitcher currentOrg={orgContext.organization} userOrgs={userOrgs} />
           </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             {isDemoOrg && (
-              <span className="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs font-medium text-yellow-700 dark:text-yellow-400 backdrop-blur-sm">
+              <span className="rounded-full border border-[rgba(6,182,212,0.3)] bg-[rgba(6,182,212,0.1)] px-3 py-1 text-xs font-medium text-[#06B6D4] backdrop-blur-[24px]">
                 Demo
               </span>
             )}
             <span
-              className={`rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm transition-all ${planBadgeColor}`}
+              className={`rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-[24px] transition-all ${planBadgeColor}`}
             >
               {orgContext.organization.plan.charAt(0).toUpperCase() + orgContext.organization.plan.slice(1)}
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/90 text-xs font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary hover:shadow-md">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#06B6D4] text-xs font-medium text-[#0A0A1A] shadow-lg transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.5)]">
               {userInitials}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background via-background to-accent-soft/5 p-4 md:p-6">
+        <main className="flex-1 overflow-y-auto bg-gradient-to-br from-[#0A0A1A] via-[#1A0F2B] to-[#2D1B69] p-4 md:p-6">
           {children}
         </main>
 
         {/* Footer with attribution */}
-        <footer className="border-t border-border/50 bg-card/80 backdrop-blur-xl px-4 py-2 text-xs text-muted-foreground flex justify-between">
+        <footer className="border-t border-[rgba(139,92,246,0.2)] bg-[rgba(26,15,43,0.8)] backdrop-blur-[24px] px-4 py-2 text-xs text-[#94A3B8] flex justify-between">
           <span>Enterprise CRM Dashboard</span>
-          <span>Built by Ayman Dakir · github.com/aymandakir</span>
+          <span>
+            Made by{" "}
+            <a
+              href="https://github.com/aymandakir"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#06B6D4] hover:text-[#22D3EE] transition-colors"
+            >
+              Ayman
+            </a>{" "}
+            with <span className="text-red-500">❤️</span>
+          </span>
         </footer>
       </div>
     </div>
@@ -150,7 +159,7 @@ function NavLink({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground hover:translate-x-0.5"
+      className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#CBD5E1] transition-all duration-200 hover:bg-[rgba(139,92,246,0.15)] hover:text-[#F8FAFC] hover:translate-x-0.5"
     >
       {children}
     </Link>

@@ -41,32 +41,31 @@ export async function middleware(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    // Redirect to login if accessing dashboard without auth
-    if (request.nextUrl.pathname.startsWith("/dashboard") && !user) {
-      const loginUrl = new URL("/login", request.url);
-      // Preserve the original path as a query param for redirect after login
-      if (request.nextUrl.pathname !== "/dashboard") {
-        loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
-      }
-      return NextResponse.redirect(loginUrl);
+    // Allow root path (landing page) for everyone - no auth required
+    if (request.nextUrl.pathname === "/") {
+      return response;
     }
 
-    // Redirect to dashboard if accessing login with auth
-    // BUT: Don't redirect if there's an error query param (prevents infinite loop)
-    // Also allow login page to handle its own redirects (e.g., after signup)
-    if (request.nextUrl.pathname === "/login" && user) {
-      const errorParam = request.nextUrl.searchParams.get("error");
-      const migrationParam = request.nextUrl.searchParams.get("migration");
-      
-      // Only redirect if there's no error and no migration param
-      // This allows the login page to handle error states
-      if (!errorParam && !migrationParam) {
-        const redirectPath = request.nextUrl.searchParams.get("redirect") || "/dashboard";
-        console.log("[Middleware] Redirecting authenticated user from /login to:", redirectPath);
-        return NextResponse.redirect(new URL(redirectPath, request.url));
-      } else {
-        console.log("[Middleware] Allowing login page to handle error/migration state");
-      }
+    // Allow public access to /dashboard and demo routes - no auth required
+    if (
+      request.nextUrl.pathname === "/dashboard" ||
+      request.nextUrl.pathname.startsWith("/dashboard/demo") ||
+      request.nextUrl.pathname === "/dashboard/deals" ||
+      request.nextUrl.pathname === "/dashboard/analytics" ||
+      request.nextUrl.pathname === "/dashboard/contacts"
+    ) {
+      return response;
+    }
+
+    // For org-scoped routes, still require auth (unless it's demo)
+    if (request.nextUrl.pathname.startsWith("/dashboard/") && !request.nextUrl.pathname.startsWith("/dashboard/demo") && !user) {
+      // Redirect to public demo dashboard instead of login
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+
+    // Redirect login page to dashboard (login page removed)
+    if (request.nextUrl.pathname === "/login") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   } catch (error) {
     // If there's an error, just continue without redirects

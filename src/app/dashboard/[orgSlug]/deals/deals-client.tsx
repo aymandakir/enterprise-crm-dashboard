@@ -113,17 +113,17 @@ export default function DealsClient({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tighter text-card-foreground">
+            <h1 className="text-3xl font-bold tracking-tighter text-[#F8FAFC]">
               Deals
             </h1>
-            <p className="mt-1 text-muted-foreground leading-relaxed">
+            <p className="mt-1 text-[#CBD5E1] leading-relaxed">
               Manage your sales pipeline and track deal progress
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setView(view === "board" ? "table" : "board")}
-              className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/80 px-3 py-2 text-sm font-medium text-card-foreground backdrop-blur-sm transition-all duration-150 hover:border-accent/30 hover:bg-accent-soft/30 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="flex items-center gap-2 rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.08)] px-3 py-2 text-sm font-medium text-[#F8FAFC] backdrop-blur-[24px] transition-all duration-200 hover:border-[rgba(139,92,246,0.4)] hover:bg-[rgba(255,255,255,0.12)] hover:shadow-[0_0_10px_rgba(139,92,246,0.2)] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] focus:ring-offset-2"
               aria-label={`Switch to ${view === "board" ? "table" : "board"} view`}
             >
               {view === "board" ? (
@@ -150,7 +150,7 @@ export default function DealsClient({
             )}
             <button
               onClick={() => setShowDialog(true)}
-              className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all duration-150 hover:bg-primary/90 hover:shadow-md hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] px-4 py-2 text-sm font-medium text-[#0A0A1A] shadow-lg transition-all duration-200 hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] focus:ring-offset-2"
               aria-label="Add new deal"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -168,14 +168,14 @@ export default function DealsClient({
               placeholder="Search deals..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-border/50 bg-background/50 pl-10 pr-4 py-2 text-sm backdrop-blur-sm transition-all duration-150 focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="w-full rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.05)] pl-10 pr-4 py-2 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] backdrop-blur-[24px] transition-all duration-200 focus:border-[rgba(6,182,212,0.5)] focus:outline-none focus:ring-2 focus:ring-[rgba(6,182,212,0.3)]"
               aria-label="Search deals"
             />
           </div>
           <select
             value={filterStage}
             onChange={(e) => setFilterStage(e.target.value)}
-            className="rounded-lg border border-border/50 bg-card/80 px-3 py-2 text-sm backdrop-blur-sm transition-all duration-150 hover:border-accent/30 focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.08)] px-3 py-2 text-sm text-[#F8FAFC] backdrop-blur-[24px] transition-all duration-200 hover:border-[rgba(139,92,246,0.4)] focus:border-[rgba(6,182,212,0.5)] focus:outline-none focus:ring-2 focus:ring-[rgba(6,182,212,0.3)]"
             aria-label="Filter by stage"
           >
             <option value="all">All Stages</option>
@@ -189,7 +189,7 @@ export default function DealsClient({
             <select
               value={filterOwner}
               onChange={(e) => setFilterOwner(e.target.value)}
-              className="rounded-lg border border-border/50 bg-card/80 px-3 py-2 text-sm backdrop-blur-sm transition-all duration-150 hover:border-accent/30 focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.08)] px-3 py-2 text-sm text-[#F8FAFC] backdrop-blur-[24px] transition-all duration-200 hover:border-[rgba(139,92,246,0.4)] focus:border-[rgba(6,182,212,0.5)] focus:outline-none focus:ring-2 focus:ring-[rgba(6,182,212,0.3)]"
               aria-label="Filter by owner"
             >
               <option value="all">All Owners</option>
@@ -233,16 +233,16 @@ export default function DealsClient({
               <div
                 key={stage.id}
                 data-stage-id={stage.id}
-                className="group min-w-[300px] rounded-xl border border-border/50 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-accent/30 hover:shadow-md"
+                className="group glass min-w-[300px] rounded-xl transition-all duration-300 hover:glow-purple"
               >
-                <div className="border-b border-border/50 p-4">
-                  <h3 className="font-semibold tracking-tight text-card-foreground">
+                <div className="border-b border-[rgba(139,92,246,0.2)] p-4">
+                  <h3 className="font-semibold tracking-tight text-[#F8FAFC]">
                     {stage.name}
                   </h3>
-                  <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className="mt-1 flex items-center gap-3 text-sm text-[#94A3B8]">
                     <span>{stageDeals.length} deals</span>
                     {stageValue > 0 && (
-                      <span className="font-medium text-card-foreground">
+                      <span className="font-medium text-[#06B6D4]">
                         €{stageValue.toLocaleString()}
                       </span>
                     )}
@@ -255,10 +255,10 @@ export default function DealsClient({
                     stageDeals.map((deal) => {
                     const scoreColor =
                       (deal.score || 0) >= 70
-                        ? "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30"
+                        ? "bg-[rgba(16,185,129,0.2)] text-[#10B981] border-[rgba(16,185,129,0.3)]"
                         : (deal.score || 0) >= 40
-                        ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
-                        : "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30";
+                        ? "bg-[rgba(6,182,212,0.2)] text-[#06B6D4] border-[rgba(6,182,212,0.3)]"
+                        : "bg-[rgba(239,68,68,0.2)] text-[#EF4444] border-[rgba(239,68,68,0.3)]";
                     return (
                       <div
                         key={deal.id}
@@ -290,27 +290,27 @@ export default function DealsClient({
                             // This is a simplified version - full implementation would use arrow keys
                           }
                         }}
-                        className="group/item cursor-move rounded-lg border border-border/50 bg-background/50 p-3 transition-all duration-150 hover:border-accent/40 hover:bg-accent-soft/30 hover:shadow-sm hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+                        className="group/item cursor-move rounded-lg border border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.05)] p-3 transition-all duration-200 hover:border-[rgba(139,92,246,0.4)] hover:bg-[rgba(255,255,255,0.08)] hover:shadow-[0_0_10px_rgba(139,92,246,0.2)] hover:-translate-y-0.5 focus-within:ring-2 focus-within:ring-[#8B5CF6] focus-within:ring-offset-2"
                         role="listitem"
                         aria-label={`Deal: ${deal.name}, Value: €${(deal.value || 0).toLocaleString()}, Score: ${deal.score || 50}`}
                         tabIndex={0}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <p className="font-medium text-card-foreground">
+                            <p className="font-medium text-[#F8FAFC]">
                               {deal.name}
                             </p>
-                            <p className="mt-1 text-sm font-medium text-card-foreground">
+                            <p className="mt-1 text-sm font-medium text-[#06B6D4]">
                               €{(deal.value || 0).toLocaleString()}
                             </p>
                             {deal.last_activity_at && (
-                              <p className="mt-1 text-xs text-muted-foreground">
+                              <p className="mt-1 text-xs text-[#94A3B8]">
                                 {new Date(deal.last_activity_at).toLocaleDateString()}
                               </p>
                             )}
                           </div>
                           <span
-                            className={`rounded-full border px-2 py-0.5 text-xs font-medium backdrop-blur-sm transition-all ${scoreColor}`}
+                            className={`rounded-full border px-2 py-0.5 text-xs font-medium backdrop-blur-[24px] transition-all ${scoreColor}`}
                           >
                             {deal.score || 50}
                           </span>
@@ -324,24 +324,24 @@ export default function DealsClient({
           })}
         </div>
       ) : (
-        <div className="rounded-xl border border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
+        <div className="glass rounded-xl">
           <div className="overflow-x-auto">
             <table className="w-full" role="table" aria-label="Deals table">
               <thead>
-                <tr className="border-b border-border/50 bg-muted/30">
-                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-muted-foreground" scope="col">
+                <tr className="border-b border-[rgba(139,92,246,0.2)] bg-[rgba(255,255,255,0.05)]">
+                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-[#06B6D4]" scope="col">
                     Name
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-muted-foreground" scope="col">
+                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-[#06B6D4]" scope="col">
                     Stage
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-muted-foreground" scope="col">
+                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-[#06B6D4]" scope="col">
                     Value
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-muted-foreground" scope="col">
+                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-[#06B6D4]" scope="col">
                     Score
                   </th>
-                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-muted-foreground" scope="col">
+                  <th className="px-6 py-3 text-left text-sm font-medium tracking-tight text-[#06B6D4]" scope="col">
                     Last Activity
                   </th>
                 </tr>
@@ -351,36 +351,36 @@ export default function DealsClient({
                   const stage = stages.find((s) => s.id === deal.stage_id);
                   const scoreColor =
                     (deal.score || 0) >= 70
-                      ? "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30"
+                      ? "bg-[rgba(16,185,129,0.2)] text-[#10B981] border-[rgba(16,185,129,0.3)]"
                       : (deal.score || 0) >= 40
-                      ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
-                      : "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30";
+                      ? "bg-[rgba(6,182,212,0.2)] text-[#06B6D4] border-[rgba(6,182,212,0.3)]"
+                      : "bg-[rgba(239,68,68,0.2)] text-[#EF4444] border-[rgba(239,68,68,0.3)]";
                   return (
                     <tr
                       key={deal.id}
-                      className="border-b border-border/30 transition-all duration-150 hover:bg-accent-soft/30 focus-within:bg-accent-soft/30 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+                      className="border-b border-[rgba(139,92,246,0.1)] transition-all duration-200 hover:bg-[rgba(255,255,255,0.05)] focus-within:bg-[rgba(255,255,255,0.05)] focus-within:ring-2 focus-within:ring-[#8B5CF6] focus-within:ring-offset-2"
                       tabIndex={0}
                       role="row"
                       aria-label={`Deal: ${deal.name}, Stage: ${stage?.name || "Unassigned"}, Value: €${(deal.value || 0).toLocaleString()}, Score: ${deal.score || 50}`}
                     >
-                      <td className="px-6 py-4 text-sm font-medium text-card-foreground" role="gridcell">
+                      <td className="px-6 py-4 text-sm font-medium text-[#F8FAFC]" role="gridcell">
                         {deal.name}
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground" role="gridcell">
+                      <td className="px-6 py-4 text-sm text-[#CBD5E1]" role="gridcell">
                         {stage?.name || "Unassigned"}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-card-foreground" role="gridcell">
+                      <td className="px-6 py-4 text-sm font-medium text-[#06B6D4]" role="gridcell">
                         €{(deal.value || 0).toLocaleString()}
                       </td>
                       <td className="px-6 py-4" role="gridcell">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm ${scoreColor}`}
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium backdrop-blur-[24px] ${scoreColor}`}
                           aria-label={`AI Score: ${deal.score || 50}`}
                         >
                           {deal.score || 50}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground" role="gridcell">
+                      <td className="px-6 py-4 text-sm text-[#94A3B8]" role="gridcell">
                         {deal.last_activity_at
                           ? new Date(deal.last_activity_at).toLocaleDateString()
                           : "Never"}
